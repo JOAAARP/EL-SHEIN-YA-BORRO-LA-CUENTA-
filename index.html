@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿El Shein ya borró su cuenta?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --red: #ff2d2d;
+            --dark: #0a0a0a;
+            --yellow: #ffd600;
+            --green: #00ff6a;
+        }
+
+        body {
+            background: var(--dark);
+            color: white;
+            font-family: 'Space Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* SCANLINES */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* NOISE */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 999;
+            animation: noise 0.5s steps(3) infinite;
+        }
+
+        @keyframes noise {
+            0% { transform: translate(0,0); }
+            33% { transform: translate(-5px,5px); }
+            66% { transform: translate(5px,-5px); }
+            100% { transform: translate(0,0); }
+        }
+
+        /* GLITCH BARS */
+        .glitch-bar {
+            position: fixed;
+            height: 3px;
+            background: var(--red);
+            opacity: 0;
+            z-index: 998;
+            animation: glitchBar 4s infinite;
+        }
+        .glitch-bar:nth-child(1) { top: 15%; width: 40%; left: 10%; animation-delay: 0s; }
+        .glitch-bar:nth-child(2) { top: 45%; width: 25%; left: 60%; animation-delay: 1.2s; }
+        .glitch-bar:nth-child(3) { top: 72%; width: 55%; left: 30%; animation-delay: 2.5s; }
+        .glitch-bar:nth-child(4) { top: 88%; width: 15%; left: 5%; animation-delay: 3.1s; }
+
+        @keyframes glitchBar {
+            0%,90%,100% { opacity: 0; }
+            92% { opacity: 0.8; transform: translateX(-10px); }
+            94% { opacity: 0; }
+            96% { opacity: 0.6; transform: translateX(15px); }
+            98% { opacity: 0; }
+        }
+
+        /* CONTAINER */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* HEADER */
+        .header-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--red);
+            opacity: 0;
+            animation: fadeIn 0.5s 0.3s forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .header-label .dot {
+            width: 6px; height: 6px;
+            background: var(--red);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .main-question {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            line-height: 0.95;
+            margin: 1rem 0;
+            text-align: center;
+            opacity: 0;
+            animation: glitchIn 0.8s 0.6s forwards;
+        }
+
+        .main-question .highlight {
+            color: var(--yellow);
+            position: relative;
+            display: inline-block;
+        }
+
+        .main-question .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 4px;
+            background: var(--yellow);
+            animation: underlinePulse 2s infinite;
+        }
+
+        @keyframes underlinePulse {
+            0%,100% { opacity: 1; transform: scaleX(1); }
+            50% { opacity: 0.5; transform: scaleX(0.8); }
+        }
+
+        @keyframes glitchIn {
+            0% { opacity: 0; transform: translateX(-20px); clip-path: inset(0 100% 0 0); }
+            30% { opacity: 1; clip-path: inset(0 30% 0 0); }
+            50% { transform: translateX(5px); clip-path: inset(0 0 0 0); }
+            70% { transform: translateX(-3px); }
+            100% { opacity: 1; transform: translateX(0); clip-path: inset(0 0 0 0); }
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* ANSWER BOX */
+        .answer-box {
+            margin: 2rem 0;
+            padding: 2.5rem 4rem;
+            border: 3px solid var(--red);
+            position: relative;
+            opacity: 0;
+            animation: answerReveal 0.6s 1.4s forwards;
+            background: rgba(255,45,45,0.05);
+        }
+
+        .answer-box::before {
+            content: '>>>';
+            position: absolute;
+            top: -12px; left: 20px;
+            background: var(--dark);
+            padding: 0 0.5rem;
+            font-size: 0.7rem;
+            color: var(--red);
+            letter-spacing: 0.3em;
+        }
+
+        @keyframes answerReveal {
+            0% { opacity: 0; transform: scale(0.9); border-color: transparent; }
+            50% { border-color: var(--red); }
+            100% { opacity: 1; transform: scale(1); border-color: var(--red); }
+        }
+
+        .answer {
+            font-family: 'Permanent Marker', cursive;
+            font-size: clamp(3rem, 12vw, 8rem);
+            color: var(--red);
+            text-shadow:
+                0 0 20px rgba(255,45,45,0.6),
+                0 0 60px rgba(255,45,45,0.3),
+                0 0 100px rgba(255,45,45,0.15);
+            animation: answerPulse 3s infinite;
+            letter-spacing: 0.05em;
+            user-select: none;
+            text-align: center;
+        }
+
+        @keyframes answerPulse {
+            0%,100% { text-shadow: 0 0 20px rgba(255,45,45,0.6), 0 0 60px rgba(255,45,45,0.3); }
+            50% { text-shadow: 0 0 40px rgba(255,45,45,0.9), 0 0 80px rgba(255,45,45,0.5), 0 0 120px rgba(255,45,45,0.2); }
+        }
+
+        /* COUNTER */
+        .counter-section {
+            margin: 2rem 0;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 0.5s 2s forwards;
+        }
+
+        .counter-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+
+        .counter {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            color: var(--yellow);
+            line-height: 1;
+        }
+
+        .counter span {
+            font-size: 0.3em;
+            color: #888;
+            vertical-align: middle;
+        }
+
+        /* TICKER */
+        .ticker-wrapper {
+            width: 100%;
+            max-width: 700px;
+            overflow: hidden;
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            padding: 0.7rem 0;
+            margin: 2rem 0;
+            opacity: 0;
+            animation: fadeIn 0.5s 2.5s forwards;
+        }
+
+        .ticker {
+            display: flex;
+            gap: 3rem;
+            animation: scroll 25s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            flex-shrink: 0;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* EXCUSES */
+        .excuse-section {
+            margin: 1.5rem 0;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 0.5s 3s forwards;
+            max-width: 500px;
+        }
+
+        .excuse-title {
+            font-size: 0.65rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 1rem;
+        }
+
+        .excuse-text {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 1.3rem;
+            color: #ccc;
+            min-height: 2.5rem;
+            transition: opacity 0.3s;
+        }
+
+        .excuse-text.fading { opacity: 0; }
+
+        /* CHECK BUTTON */
+        .check-btn {
+            margin-top: 2rem;
+            padding: 1rem 3rem;
+            background: transparent;
+            border: 2px solid var(--red);
+            color: var(--red);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            opacity: 0;
+            animation: fadeIn 0.5s 3.5s forwards;
+        }
+
+        .check-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: var(--red);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .check-btn:hover { color: var(--dark); }
+        .check-btn:hover::before { left: 0; }
+        .check-btn:active { transform: scale(0.95); }
+
+        /* LOADING */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--dark);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        .loading-text {
+            font-size: 0.85rem;
+            color: var(--red);
+            letter-spacing: 0.3em;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 3px;
+            background: #222;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--red);
+            animation: loadFill 3s ease-in-out forwards;
+        }
+
+        @keyframes loadFill {
+            0% { width: 0%; }
+            20% { width: 15%; }
+            40% { width: 35%; }
+            60% { width: 60%; }
+            80% { width: 85%; }
+            90% { width: 92%; }
+            100% { width: 100%; }
+        }
+
+        .loading-steps {
+            font-size: 0.65rem;
+            color: #444;
+            text-align: left;
+            line-height: 2;
+        }
+
+        .loading-steps .step {
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        /* SHAKE */
+        @keyframes bigShake {
+            0%,100% { transform: translate(0); }
+            10% { transform: translate(-15px,-8px) rotate(-1deg); }
+            20% { transform: translate(12px,6px) rotate(1deg); }
+            30% { transform: translate(-8px,4px); }
+            40% { transform: translate(8px,-4px) rotate(-0.5deg); }
+            50% { transform: translate(-4px,2px); }
+            60% { transform: translate(4px,-2px); }
+            70% { transform: translate(-2px,1px); }
+            80% { transform: translate(2px,-1px); }
+        }
+
+        .shake { animation: bigShake 0.6s ease-out; }
+
+        /* FOOTER */
+        .footer {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            color: #333;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeIn 0.5s 4s forwards;
+        }
+
+        /* CONFETTI */
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+            display: none;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* SECRET */
+        .secret-msg {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            font-family: 'Permanent Marker', cursive;
+            font-size: clamp(1.3rem, 4vw, 2rem);
+            color: var(--green);
+            z-index: 5000;
+            text-align: center;
+            text-shadow: 0 0 30px rgba(0,255,106,0.6);
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @media (max-width: 600px) {
+            .answer-box { padding: 1.5rem 2rem; }
+            .footer { flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glitch-bar"></div>
+    <div class="glitch-bar"></div>
+    <div class="glitch-bar"></div>
+    <div class="glitch-bar"></div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-text" id="loadingText">VERIFICANDO...</div>
+        <div class="loading-bar"><div class="loading-bar-fill" id="loadingBarFill"></div></div>
+        <div class="loading-steps" id="loadingSteps"></div>
+    </div>
+
+    <div class="container" id="mainContainer">
+        <div class="header-label"><span class="dot"></span> SISTEMA DE MONITOREO ACTIVO <span class="dot"></span></div>
+
+        <h1 class="main-question">
+            ¿EL <span class="highlight">SHEIN</span> YA BORRÓ<br>SU CUENTA?
+        </h1>
+
+        <div class="answer-box" id="answerBox">
+            <div class="answer" id="answerText">AÚN NO.</div>
+        </div>
+
+        <div class="counter-section">
+            <div class="counter-label">Días que lleva sin borrarla</div>
+            <div class="counter" id="dayCounter">0 <span>DÍAS</span></div>
+        </div>
+
+        <div class="ticker-wrapper">
+            <div class="ticker" id="ticker"></div>
+        </div>
+
+        <div class="excuse-section">
+            <div class="excuse-title">Última excusa del Shein</div>
+            <div class="excuse-text" id="excuseText"></div>
+        </div>
+
+        <button class="check-btn" id="checkBtn">VERIFICAR DE NUEVO</button>
+    </div>
+
+    <div class="footer">
+        <span>SHEIN-TRACKER v4.2.0 // ÚLTIMA REVISIÓN: <span id="lastCheck"></span></span>
+        <span>PROBABILIDAD DE BORRAR HOY: <span id="probability"></span>%</span>
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="secret-msg" id="secretMsg"></div>
+
+    <script>
+        // ====== CONFIG ======
+        // Cambiar esta fecha a cuando empezó el meme
+        const MEME_START = new Date('2024-01-15');
+
+        const EXCUSES = [
+            '"Es que tengo fotos importantes ahí"',
+            '"Mañana la borro, de verdad"',
+            '"La necesito por trabajo"',
+            '"Ya casi... dame una semana"',
+            '"Pero si no la uso tanto"',
+            '"Es que me escribió alguien"',
+            '"Justo hoy no puedo"',
+            '"El lunes sin falta"',
+            '"Es que no me acuerdo de la contraseña"',
+            '"Ya la desinstalé, eso cuenta ¿no?"',
+            '"Miren, ya le quité las notificaciones"',
+            '"Es que hay una promo que no puedo perder"',
+            '"Después del fin de semana"',
+            '"Es que le debo un mensaje a alguien"',
+            '"Cuando termine el semestre"',
+            '"Ya puse la alarma para borrarla"',
+            '"Es que me da nostalgia"',
+            '"Pero todos la tienen"',
+            '"Ok pero primero déjenme hacer backup"',
+            '"Si la borro ¿cómo los contacto?"',
+        ];
+
+        const TICKER_MSGS = [
+            '⚠️ ALERTA: CUENTA SIGUE ACTIVA',
+            '🔴 OTRO DÍA SIN BORRAR',
+            '📊 PROBABILIDAD DE BORRAR: BAJÍSIMA',
+            '🚨 EXCUSA DETECTADA',
+            '💀 LA CUENTA SIGUE AHÍ',
+            '📡 SEÑAL RECIBIDA: NOPE',
+            '🔍 ESCANEANDO... SIGUE IGUAL',
+            '⏰ TICK TOCK SHEIN',
+            '🧢 MENTIRAS DETECTADAS: MUCHAS',
+            '📌 STATUS: PROCRASTINANDO',
+        ];
+
+        const LOADING_STEPS = [
+            'Conectando con servidores...',
+            'Hackeando la matrix...',
+            'Revisando la cuenta del Shein...',
+            'Buscando señales de vida...',
+            'Detectando excusas nuevas...',
+            'Analizando probabilidades...',
+            'Confirmando resultado...',
+            'Spoiler: no la borró.',
+        ];
+
+        // ====== DAY COUNTER ======
+        function updateDayCounter() {
+            const diff = Math.floor((new Date() - MEME_START) / 864e5);
+            const counter = document.getElementById('dayCounter');
+            const start = performance.now();
+
+            function tick(now) {
+                const p = Math.min((now - start) / 2000, 1);
+                const v = Math.floor((1 - Math.pow(1 - p, 3)) * diff);
+                counter.innerHTML = v + ' <span>DÍAS</span>';
+                if (p < 1) requestAnimationFrame(tick);
+            }
+            setTimeout(() => requestAnimationFrame(tick), 2000);
+        }
+
+        // ====== TICKER ======
+        function setupTicker() {
+            const t = document.getElementById('ticker');
+            const msgs = [...TICKER_MSGS, ...TICKER_MSGS];
+            t.innerHTML = msgs.map(m => '<span class="ticker-item">' + m + '</span>').join('');
+        }
+
+        // ====== EXCUSES ======
+        function rotateExcuses() {
+            const el = document.getElementById('excuseText');
+            let i = Math.floor(Math.random() * EXCUSES.length);
+            const show = () => { el.classList.remove('fading'); el.textContent = EXCUSES[i]; i = (i + 1) % EXCUSES.length; };
+            show();
+            setInterval(() => { el.classList.add('fading'); setTimeout(show, 300); }, 4000);
+        }
+
+        // ====== FOOTER ======
+        function updateFooter() {
+            const now = new Date();
+            document.getElementById('lastCheck').textContent =
+                now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL');
+            document.getElementById('probability').textContent = (Math.random() * 0.5).toFixed(4);
+        }
+
+        // ====== CHECK BUTTON ======
+        function setupCheckButton() {
+            const btn = document.getElementById('checkBtn');
+            const overlay = document.getElementById('loadingOverlay');
+            const stepsEl = document.getElementById('loadingSteps');
+            const answerBox = document.getElementById('answerBox');
+            const answer = document.getElementById('answerText');
+            const fill = document.getElementById('loadingBarFill');
+
+            btn.addEventListener('click', () => {
+                overlay.classList.add('active');
+                stepsEl.innerHTML = '';
+
+                // Reset bar
+                fill.style.animation = 'none';
+                fill.offsetHeight;
+                fill.style.animation = 'loadFill 3s ease-in-out forwards';
+
+                LOADING_STEPS.forEach((step, idx) => {
+                    setTimeout(() => {
+                        const div = document.createElement('div');
+                        div.className = 'step';
+                        div.textContent = '> ' + step;
+                        stepsEl.appendChild(div);
+                    }, idx * 380);
+                });
+
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                    answerBox.classList.add('shake');
+                    setTimeout(() => answerBox.classList.remove('shake'), 600);
+                    updateFooter();
+
+                    answer.textContent = 'AÚN NO.';
+                }, 3200);
+            });
+        }
+
+        // ====== KONAMI CODE ======
+        function setupKonami() {
+            const code = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+            let pos = 0;
+            document.addEventListener('keydown', e => {
+                if (e.key === code[pos]) {
+                    pos++;
+                    if (pos === code.length) { showSecret(); pos = 0; }
+                } else { pos = 0; }
+            });
+
+            let taps = 0;
+            document.addEventListener('touchstart', () => {
+                taps++;
+                if (taps >= 7) { showSecret(); taps = 0; }
+                setTimeout(() => { taps = 0; }, 2000);
+            });
+        }
+
+        function showSecret() {
+            const el = document.getElementById('secretMsg');
+            el.textContent = '🎉 MENTIRA, NUNCA LA VA A BORRAR 🎉';
+            el.style.display = 'block';
+            launchConfetti();
+            setTimeout(() => { el.style.display = 'none'; }, 4000);
+        }
+
+        function launchConfetti() {
+            const c = document.getElementById('confettiContainer');
+            c.style.display = 'block';
+            c.innerHTML = '';
+            const colors = ['#ff2d2d','#ffd600','#00ff6a','#ff6ec7','#00d4ff'];
+            for (let i = 0; i < 80; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.animationDelay = Math.random() + 's';
+                p.style.animationDuration = (2 + Math.random() * 2) + 's';
+                const size = 6 + Math.random() * 8;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                c.appendChild(p);
+            }
+            setTimeout(() => { c.style.display = 'none'; }, 5000);
+        }
+
+        // ====== INIT ======
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDayCounter();
+            setupTicker();
+            rotateExcuses();
+            updateFooter();
+            setupCheckButton();
+            setupKonami();
+        });
+    </script>
+</body>
+</html>
